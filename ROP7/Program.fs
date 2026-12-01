@@ -1,4 +1,5 @@
-﻿open System
+﻿
+open System
 open System.IO
 open System.Globalization
 
@@ -21,6 +22,18 @@ let tryCatch f x =
   with
     ex -> Error (UnexpectedError ex.Message)
 
+let rec foldResult f state list =
+  match list with
+  | [] -> Ok state
+  | head :: tail ->
+    match f head with
+    | Ok value ->
+      let successes, errors = state
+      foldResult f (value :: successes, errors) tail
+    | Error _ ->
+      let successes, errors = state
+      foldResult f (successes, head :: errors) tail
+
 let collectProduct (line: string) =
   line.Split(';')
   |> tryCatch (fun values ->
@@ -31,12 +44,7 @@ let collectProduct (line: string) =
     }
   )
 
-let parseFile (fileList: string list) =
-  List.fold (fun (products, productsError) line ->
-  match collectProduct line with
-  | Ok product -> product :: products, productsError
-  | Error _ -> products, line :: productsError
-  ) ([], []) fileList
+let parseFile (fileList: string list) = foldResult collectProduct ([], []) fileList
 
 let printResult (products, productsError) =
   printfn "Correct products:"
@@ -46,10 +54,10 @@ let printResult (products, productsError) =
   productsError
   |> List.iter (printfn "%s")
 
-let runProgramm  =
+let runProgramm =
   tryCatch File.ReadAllLines
   >> Result.map Array.toList
-  >> Result.map parseFile
+  >> Result.bind parseFile
   >> Result.map printResult
   >> Result.mapError handleError
   >> ignore
