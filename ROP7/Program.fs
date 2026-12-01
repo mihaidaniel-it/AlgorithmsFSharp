@@ -9,14 +9,10 @@ type Product = {
 }
 
 type DomainErrors =
-  | FileNotExist of path: string
-  | EmptyFile
   | UnexpectedError of string
 
 let handleError error =
   match error with
-  | FileNotExist path -> printfn "File not exist: %s" path
-  | EmptyFile -> printfn "The file is empty"
   | UnexpectedError message -> printfn "Unexpected error: %s" message
 
 let tryCatch f x =
@@ -25,54 +21,34 @@ let tryCatch f x =
   with
     ex -> Error (UnexpectedError ex.Message)
 
-let readFile path =
-  if File.Exists path then
-    tryCatch File.ReadAllLines path
-  else
-    Error (FileNotExist path)
-
-let ifFileEmpty (fileArray: string array) =
-  match fileArray with
-  | [||] -> Error EmptyFile
-  | _ -> Ok (Array.toList fileArray)
-
-let createProduct (values: string array) =
-  {
-    Name = values.[0]
-    Price = Double.Parse(values.[1], CultureInfo.InvariantCulture)
-    Quantity = Int32.Parse(values.[2])
-  }
-
 let collectProduct (line: string) =
-  let values = line.Split(';')
-  tryCatch createProduct values
-
-let parseLine (products: Product list, productsError: string list, line: string) =
-  match collectProduct line with
-  | Ok product -> product :: products, productsError
-  | Error _ -> products, line :: productsError
+  line.Split(';')
+  |> tryCatch (fun values ->
+    {
+      Name = values.[0]
+      Price = Double.Parse(values.[1], CultureInfo.InvariantCulture)
+      Quantity = Int32.Parse(values.[2])
+    }
+  )
 
 let parseFile (fileList: string list) =
   List.fold (fun (products, productsError) line ->
-    parseLine (products, productsError, line)
+  match collectProduct line with
+  | Ok product -> product :: products, productsError
+  | Error _ -> products, line :: productsError
   ) ([], []) fileList
 
-let rec printProducts (products: Product list) =
-  match products with
-  | [] -> ()
-  | head :: tail ->
-    printfn "Name: %s | Price: %f | Quantity: %d" head.Name head.Price head.Quantity
-    printProducts tail
-
-let printResult (products: Product list, productsError: string list) =
-  printfn "Parsed products:"
-  printProducts products
-  printfn "Lines with errors:"
-  List.iter (printfn "%s") productsError
+let printResult (products, productsError) =
+  printfn "Correct products:"
+  products
+  |> List.iter (fun el -> printfn "Name: %s | Price: %f | Quantity: %d" el.Name el.Price el.Quantity)
+  printfn "Error products:"
+  productsError
+  |> List.iter (printfn "%s")
 
 let runProgramm  =
-  readFile
-  >> Result.bind ifFileEmpty
+  tryCatch File.ReadAllLines
+  >> Result.map Array.toList
   >> Result.map parseFile
   >> Result.map printResult
   >> Result.mapError handleError

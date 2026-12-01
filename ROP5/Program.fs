@@ -14,10 +14,8 @@ type DomainErrors =
 
 let handleError error =
     match error with
-    | FileNotExist path ->
-        printfn "File not exist: %s" path
-    | UnexpectedError message ->
-        printfn "Unexpected error: %s" message
+    | FileNotExist path -> printfn "File not exist: %s" path
+    | UnexpectedError message -> printfn "Unexpected error: %s" message
 
 let tryCatch f x =
     try
@@ -26,8 +24,6 @@ let tryCatch f x =
         ex -> Error (UnexpectedError ex.Message)
 
 let pathFile = Path.GetFullPath("ROP5/products.txt")
-
-
 
 let collectProduct (line: string) =
     let values = line.Split(';')
@@ -38,8 +34,7 @@ let collectProduct (line: string) =
         Quantity = Int32.Parse(values.[2])
     }
 
-let collectProducts =
-    Array.toList >> List.map collectProduct
+let collectProducts = Array.toList >> List.map collectProduct
 
 let rec printProducts (values: Product list) =
     match values with
