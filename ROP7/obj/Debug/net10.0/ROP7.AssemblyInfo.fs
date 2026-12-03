@@ -10,7 +10,7 @@ open System.Reflection
 [<assembly: System.Reflection.AssemblyCompanyAttribute("ROP7")>]
 [<assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")>]
 [<assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")>]
-[<assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8dbf8572559def3d545143063dd84b3abac7c05a")>]
+[<assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9eb7bc55fbd699456d564946d1a6a18d3ad734b2")>]
 [<assembly: System.Reflection.AssemblyProductAttribute("ROP7")>]
 [<assembly: System.Reflection.AssemblyTitleAttribute("ROP7")>]
 [<assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")>]

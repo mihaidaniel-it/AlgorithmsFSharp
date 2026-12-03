@@ -1,5 +1,4 @@
-﻿
-open System
+﻿open System
 open System.IO
 open System.Globalization
 
@@ -11,10 +10,14 @@ type Product = {
 
 type DomainErrors =
   | UnexpectedError of string
+  | FileError of string
+  | ProductParseError
 
 let handleError error =
   match error with
   | UnexpectedError message -> printfn "Unexpected error: %s" message
+  | FileError path -> printfn "The file does not exist on path: %s" path
+  | ProductParseError -> printfn "The product is not valid"
 
 let tryCatch f x =
   try
@@ -30,33 +33,38 @@ let rec foldResult f state list =
     | Ok value ->
       let successes, errors = state
       foldResult f (value :: successes, errors) tail
-    | Error _ ->
+    | Error error ->
       let successes, errors = state
-      foldResult f (successes, head :: errors) tail
+      foldResult f (successes, (error, head) :: errors) tail
+
+let ifFileExists filePath =
+  if File.Exists filePath then
+    Ok (File.ReadAllLines filePath |> Array.toList)
+  else
+    Error (FileError filePath)
 
 let collectProduct (line: string) =
-  line.Split(';')
-  |> tryCatch (fun values ->
-    {
-      Name = values.[0]
-      Price = Double.Parse(values.[1], CultureInfo.InvariantCulture)
-      Quantity = Int32.Parse(values.[2])
-    }
-  )
+  match line.Split(';') with
+  | [| name; price; quantity |] ->
+    match Double.TryParse(price, NumberStyles.Float, CultureInfo.InvariantCulture), Int32.TryParse(quantity) with
+    | (true, price), (true, quantity) ->
+      Ok {
+        Name = name
+        Price = price
+        Quantity = quantity
+      }
+    | _ -> Error ProductParseError
+  | _ -> Error ProductParseError
 
 let parseFile (fileList: string list) = foldResult collectProduct ([], []) fileList
 
 let printResult (products, productsError) =
   printfn "Correct products:"
-  products
-  |> List.iter (fun el -> printfn "Name: %s | Price: %f | Quantity: %d" el.Name el.Price el.Quantity)
-  printfn "Error products:"
-  productsError
-  |> List.iter (printfn "%s")
+  products |> List.iter (fun el -> printfn "Name: %s | Price: %f | Quantity: %d" el.Name el.Price el.Quantity)
+  productsError |> List.iter (fun (error, line) -> printfn "%A: %s" error line)
 
 let runProgramm =
-  tryCatch File.ReadAllLines
-  >> Result.map Array.toList
+  ifFileExists
   >> Result.bind parseFile
   >> Result.map printResult
   >> Result.mapError handleError

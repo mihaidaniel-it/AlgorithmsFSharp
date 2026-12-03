@@ -10,7 +10,7 @@ open System.Reflection
 [<assembly: System.Reflection.AssemblyCompanyAttribute("ConditionalStatementsAndLoops")>]
 [<assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")>]
 [<assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")>]
-[<assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+560ea6bfb6d067e782c5adbbcdb4e38c27323cb8")>]
+[<assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9eb7bc55fbd699456d564946d1a6a18d3ad734b2")>]
 [<assembly: System.Reflection.AssemblyProductAttribute("ConditionalStatementsAndLoops")>]
 [<assembly: System.Reflection.AssemblyTitleAttribute("ConditionalStatementsAndLoops")>]
 [<assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")>]
