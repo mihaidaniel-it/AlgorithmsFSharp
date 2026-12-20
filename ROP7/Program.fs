@@ -12,18 +12,20 @@ type DomainErrors =
   | UnexpectedError of string
   | FileError of string
   | ProductParseError
+  | EmptyFile 
 
 let handleError error =
   match error with
   | UnexpectedError message -> printfn "Unexpected error: %s" message
   | FileError path -> printfn "The file does not exist on path: %s" path
   | ProductParseError -> printfn "The product is not valid"
+  | EmptyFile -> printfn "The file is empty"
 
-let tryCatch f x =
-  try
-    Ok (f x)
-  with
-    ex -> Error (UnexpectedError ex.Message)
+let tryCatch f x exceptionHandler =
+    try
+      Ok (f x)
+    with
+      ex -> Error (exceptionHandler ex)
 
 let rec foldResult f state list =
   match list with
@@ -37,24 +39,22 @@ let rec foldResult f state list =
       let successes, errors = state
       foldResult f (successes, (error, head) :: errors) tail
 
-let ifFileExists filePath =
-  if File.Exists filePath then
-    Ok (File.ReadAllLines filePath |> Array.toList)
-  else
-    Error (FileError filePath)
+let ifFileExists filePath = tryCatch (File.ReadAllLines >> Array.toList) filePath (fun _ -> FileError filePath)
+
+let (|ProductValues|_|) (line: string) =
+    match line.Split(';') with
+    | [| name; price; quantity |] -> Some (name, price, quantity)
+    | _ -> None
+
+let (|ProductValidation|_|) (name: string, price: string, quantity: string) =
+    match Double.TryParse(price, NumberStyles.Float, CultureInfo.InvariantCulture), Int32.TryParse(quantity) with
+    | (true, price), (true, quantity) -> Some { Name = name; Price = price; Quantity = quantity }
+    | _ -> None
 
 let collectProduct (line: string) =
-  match line.Split(';') with
-  | [| name; price; quantity |] ->
-    match Double.TryParse(price, NumberStyles.Float, CultureInfo.InvariantCulture), Int32.TryParse(quantity) with
-    | (true, price), (true, quantity) ->
-      Ok {
-        Name = name
-        Price = price
-        Quantity = quantity
-      }
+    match line with
+    | ProductValues (ProductValidation product) -> Ok product
     | _ -> Error ProductParseError
-  | _ -> Error ProductParseError
 
 let parseFile (fileList: string list) = foldResult collectProduct ([], []) fileList
 
@@ -72,3 +72,4 @@ let runProgramm =
 runProgramm "ROP7/products_empty.txt"
 runProgramm "ROP7/products.txt"
 runProgramm "ROP7/products_error.txt"
+runProgramm "ROP7/path_error.txt"
