@@ -29,7 +29,6 @@ let tryCatch f x exceptionHandler =
 
 let rec foldResult f state list = 
   let successes, errors = state
-
   match list with
   | [] -> state
   | head :: tail ->
