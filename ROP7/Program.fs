@@ -27,19 +27,17 @@ let tryCatch f x exceptionHandler =
     with
       ex -> Error (exceptionHandler ex)
 
-let rec foldResult f state list =
+let rec foldResult f state list = 
+  let successes, errors = state
+
   match list with
-  | [] -> Ok state
+  | [] -> state
   | head :: tail ->
     match f head with
-    | Ok value ->
-      let successes, errors = state
-      foldResult f (value :: successes, errors) tail
-    | Error error ->
-      let successes, errors = state
-      foldResult f (successes, (error, head) :: errors) tail
+    | Ok value -> foldResult f (value :: successes, errors) tail
+    | Error error -> foldResult f (successes, head :: errors) tail
 
-let fileExists filePath = tryCatch File.ReadAllLines filePath (fun _ -> FileError filePath)
+let readFileLines filePath = tryCatch File.ReadAllLines filePath (fun _ -> FileError filePath)
 
 let (|ParseProduct|_|) (line: string) =
     match line.Split(';') with
@@ -56,19 +54,17 @@ let collectProduct (line: string) =
 
 let parseFile (fileList: string list) = foldResult collectProduct ([], []) fileList
 
-let printResult (products, productsError) =
+let printParsedFile (products, productsError) =
   printfn "Correct products:"
   products |> List.iter (fun el -> printfn "Name: %s | Price: %f | Quantity: %d" el.Name el.Price el.Quantity)
-  productsError |> List.iter (fun (error, line) -> printfn "%A: %s" error line)
+  printfn "Incorrect products:"
+  productsError |> List.iter (fun error -> printfn "%A" error)
 
 let runProgramm =
-  fileExists
+  readFileLines
   >> Result.map Array.toList
-  >> Result.bind parseFile
-  >> Result.map printResult
+  >> Result.map parseFile
+  >> Result.map printParsedFile
   >> Result.mapError handleError
   >> ignore
-runProgramm "ROP7/products_empty.txt"
 runProgramm "ROP7/products.txt"
-runProgramm "ROP7/products_error.txt"
-runProgramm "ROP7/path_error.txt"

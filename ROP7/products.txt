@@ -1,3 +1,7 @@
-Cheese;5.00;5
-Apple;3.20;2
-Orange;2.50;7
+Apple;1.50;10
+Banana;abc;5
+Milk;3.20;8
+Bread;2.50;xyz
+Cheese;5.00;4
+Orange;2.00
+Pear;1.80;12
