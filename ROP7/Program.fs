@@ -39,21 +39,19 @@ let rec foldResult f state list =
       let successes, errors = state
       foldResult f (successes, (error, head) :: errors) tail
 
-let ifFileExists filePath = tryCatch (File.ReadAllLines >> Array.toList) filePath (fun _ -> FileError filePath)
+let fileExists filePath = tryCatch File.ReadAllLines filePath (fun _ -> FileError filePath)
 
-let (|ProductValues|_|) (line: string) =
+let (|ParseProduct|_|) (line: string) =
     match line.Split(';') with
-    | [| name; price; quantity |] -> Some (name, price, quantity)
-    | _ -> None
-
-let (|ProductValidation|_|) (name: string, price: string, quantity: string) =
-    match Double.TryParse(price, NumberStyles.Float, CultureInfo.InvariantCulture), Int32.TryParse(quantity) with
-    | (true, price), (true, quantity) -> Some { Name = name; Price = price; Quantity = quantity }
+    | [| name; price; quantity |] -> 
+      match Double.TryParse(price, NumberStyles.Float, CultureInfo.InvariantCulture), Int32.TryParse(quantity) with
+      | (true, price), (true, quantity) -> Some { Name = name; Price = price; Quantity = quantity }
+      | _ -> None
     | _ -> None
 
 let collectProduct (line: string) =
     match line with
-    | ProductValues (ProductValidation product) -> Ok product
+    | ParseProduct product -> Ok product
     | _ -> Error ProductParseError
 
 let parseFile (fileList: string list) = foldResult collectProduct ([], []) fileList
@@ -64,7 +62,8 @@ let printResult (products, productsError) =
   productsError |> List.iter (fun (error, line) -> printfn "%A: %s" error line)
 
 let runProgramm =
-  ifFileExists
+  fileExists
+  >> Result.map Array.toList
   >> Result.bind parseFile
   >> Result.map printResult
   >> Result.mapError handleError

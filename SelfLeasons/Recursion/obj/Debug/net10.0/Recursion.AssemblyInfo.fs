@@ -10,7 +10,7 @@ open System.Reflection
 [<assembly: System.Reflection.AssemblyCompanyAttribute("Recursion")>]
 [<assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")>]
 [<assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")>]
-[<assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1a89bdec2e0707ee9391b3555d2e91b5a9a06b4a")>]
+[<assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8e969dff072dca7de4095d180938693cacda9833")>]
 [<assembly: System.Reflection.AssemblyProductAttribute("Recursion")>]
 [<assembly: System.Reflection.AssemblyTitleAttribute("Recursion")>]
 [<assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")>]
